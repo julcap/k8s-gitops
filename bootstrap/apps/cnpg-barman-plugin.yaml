@@ -8,7 +8,7 @@ spec:
   sources:
     - repoURL: https://cloudnative-pg.github.io/charts
       chart: plugin-barman-cloud
-      targetRevision: 0.10.0   # pin the latest from: helm search repo cnpg/plugin-barman-cloud
+      targetRevision: 0.9.0   # pin the latest from: helm search repo cnpg/plugin-barman-cloud
       helm:
         releaseName: barman-cloud
         valueFiles:
