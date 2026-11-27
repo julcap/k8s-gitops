@@ -26,3 +26,9 @@ spec:
     initdb:
       database: romm
       owner: romm
+
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: s3-backups

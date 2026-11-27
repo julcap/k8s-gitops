@@ -1,0 +1,21 @@
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: s3-backups
+  namespace: databases
+spec:
+  retentionPolicy: "14d"
+  configuration:
+    destinationPath: s3://julcap-cnpg-backups/
+    endpointURL: https://s3.eu-luxembourg-1.megas4.com
+    s3Credentials:
+      accessKeyId:
+        name: s3-backup-creds
+        key: ACCESS_KEY_ID
+      secretAccessKey:
+        name: s3-backup-creds
+        key: ACCESS_SECRET_KEY
+    wal:
+      compression: gzip
+    data:
+      compression: gzip
