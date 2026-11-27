@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: romm-nfs
+spec:
+  capacity:
+    storage: 500Gi
+  accessModes: ["ReadWriteMany"]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  nfs:
+    server: 192.168.50.149
+    path: /srv/nfs/romm
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: romm-nfs
+  namespace: romm
+spec:
+  accessModes: ["ReadWriteMany"]
+  storageClassName: ""
+  volumeName: romm-nfs
+  resources:
+    requests:
+      storage: 500Gi

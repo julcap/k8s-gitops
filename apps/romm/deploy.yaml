@@ -1,0 +1,72 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: romm
+  namespace: romm
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: romm
+  template:
+    metadata:
+      labels:
+        app: romm
+    spec:
+      containers:
+        - name: romm
+          image: rommapp/romm:5.4.1
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: ROMM_DB_DRIVER
+              value: postgresql
+            - name: DB_HOST
+              value: postgres-rw.databases.svc.cluster.local
+            - name: DB_PORT
+              value: "5432"
+            - name: DB_NAME
+              value: romm
+            - name: DB_USER
+              value: romm
+            - name: ROMM_BASE_URL
+              value: https://romm.julcap.net
+          envFrom:
+            - secretRef:
+                name: romm-secrets
+          volumeMounts:
+            - { name: data, mountPath: /romm/library,   subPath: library }
+            - { name: data, mountPath: /romm/assets,    subPath: assets }
+            - { name: data, mountPath: /romm/resources, subPath: resources }
+            - { name: data, mountPath: /romm/config,    subPath: config }
+          readinessProbe:
+            httpGet: { path: /api/heartbeat, port: http }
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /api/heartbeat, port: http }
+            initialDelaySeconds: 90
+            periodSeconds: 20
+          resources:
+            requests: { cpu: 200m, memory: 512Mi }
+            limits:   { memory: 2Gi }
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: romm-nfs
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: romm
+  namespace: romm
+spec:
+  selector:
+    app: romm
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
