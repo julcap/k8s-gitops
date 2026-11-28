@@ -15,6 +15,10 @@ spec:
       labels:
         app: romm
     spec:
+      enableServiceLinks: false
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
       containers:
         - name: romm
           image: rommapp/romm:5.4.1
