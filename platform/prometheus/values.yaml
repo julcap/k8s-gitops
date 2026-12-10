@@ -8,3 +8,13 @@ grafana:
     existingSecret: grafana-admin
     userKey: admin-user
     passwordKey: admin-password
+  ingress:
+    enabled: true
+    ingressClassName: traefik
+    hosts:
+      - grafana.julcap.net
+    path: /
+  grafana.ini:
+    server:
+      domain: grafana.julcap.net
+      root_url: https://grafana.julcap.net

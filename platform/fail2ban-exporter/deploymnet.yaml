@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fail2ban-exporter
+  labels:
+    app.kubernetes.io/name: fail2ban-exporter
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: fail2ban-exporter
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: fail2ban-exporter
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: jca-ds10u   # the proxy host, where fail2ban runs
+      automountServiceAccountToken: false
+      containers:
+        - name: exporter
+          # Replace latest with a release tag from the GitLab registry once it works.
+          image: registry.gitlab.com/hectorjsmith/fail2ban-prometheus-exporter:latest
+          args:
+            - --collector.f2b.socket=/var/run/fail2ban/fail2ban.sock
+          ports:
+            - name: metrics
+              containerPort: 9191
+          securityContext:
+            runAsUser: 0                    # the fail2ban socket is owned by root
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+          readinessProbe:
+            httpGet:
+              path: /metrics
+              port: metrics
+            periodSeconds: 30
+          volumeMounts:
+            - name: f2b-run
+              mountPath: /var/run/fail2ban
+              readOnly: true
+      volumes:
+        - name: f2b-run
+          hostPath:
+            path: /var/run/fail2ban         # directory, so fail2ban restarts don't break it
+            type: Directory

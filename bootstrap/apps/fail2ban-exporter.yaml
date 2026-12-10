@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: fail2ban-exporter
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/julcap/k8s-gitops.git
+    targetRevision: main
+    path: platform/fail2ban-exporter
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring-exporters
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
