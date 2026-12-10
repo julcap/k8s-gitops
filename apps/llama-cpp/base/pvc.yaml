@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: llama-cpp-models
+spec:
+  accessModes: ["ReadWriteOnce"]
+  # Default StorageClass (local-path, WaitForFirstConsumer) binds this on
+  # whichever node the pod lands on, i.e. k8s-worker-gpu. NVMe matters here:
+  # the n-gram table is read lazily from this volume.
+  resources:
+    requests:
+      storage: 50Gi

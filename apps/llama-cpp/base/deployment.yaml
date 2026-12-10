@@ -1,0 +1,118 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: llama-cpp
+  labels:
+    app.kubernetes.io/name: llama-cpp
+spec:
+  replicas: 1
+  # Only one GPU in the cluster: RollingUpdate would start the new pod
+  # first, which stays Pending forever because the old pod holds the GPU.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: llama-cpp
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: llama-cpp
+    spec:
+      runtimeClassName: nvidia
+
+      # Attract: only schedule on nodes that have an NVIDIA GPU.
+      # (Equivalent nodeSelector form:  nodeSelector: {nvidia.com/gpu.present: "true"})
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: nvidia.com/gpu.present
+                    operator: In
+                    values: ["true"]
+
+      # Permit: the GPU node is tainted nvidia.com/gpu=present:NoSchedule.
+      tolerations:
+        - key: nvidia.com/gpu
+          operator: Exists
+          effect: NoSchedule
+
+      containers:
+        - name: llama-server
+          # Qwen4 support starts at build b12969. Pin a build >= that and
+          # check the tag exists at ghcr.io/ggml-org/llama.cpp before syncing.
+          image: ghcr.io/ggml-org/llama.cpp:server-cuda-b12973
+          args:
+            - -hf
+            - unsloth/Qwen4-35B-A3B-GGUF:UD-IQ4_XS   # ~32 GB on disk
+            - --alias
+            - qwen4-35b-a3b
+            - --host
+            - 0.0.0.0
+            - --port
+            - "8080"
+            - -ngl
+            - "999"                 # all core MoE layers on the 3090
+            - -c
+            - "65536"
+            - -b
+            - "2048"
+            # Keep the 20.5B n-gram (engram) table out of VRAM:
+            # memory mapped from the PVC and paged through host RAM.
+            - --load-mode
+            - mmap
+            - --lazy-mode
+            - "on"
+            - -ot
+            - per_layer_token_embd=CPU
+            - -ctk
+            - q8_0
+            - -ctv
+            - q8_0
+            - --temp
+            - "1.0"
+            - --top-p
+            - "0.95"
+            - --top-k
+            - "20"
+            - --min-p
+            - "0.0"
+            - --metrics             # Prometheus endpoint at /metrics
+          env:
+            - name: LLAMA_CACHE
+              value: /models
+            - name: HF_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: hf-token
+                  key: token
+                  optional: true   # public model, avoids HF rate limits if set
+          ports:
+            - name: http
+              containerPort: 8080
+          resources:
+            requests:
+              cpu: "8"
+              memory: 24Gi
+            limits:
+              memory: 48Gi
+              nvidia.com/gpu: 1
+          # First start downloads ~32 GB before the server listens.
+          startupProbe:
+            httpGet: { path: /health, port: http }
+            periodSeconds: 10
+            failureThreshold: 180   # up to 30 min
+          readinessProbe:
+            httpGet: { path: /health, port: http }
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /health, port: http }
+            periodSeconds: 30
+            failureThreshold: 3
+          volumeMounts:
+            - name: models
+              mountPath: /models
+      volumes:
+        - name: models
+          persistentVolumeClaim:
+            claimName: llama-cpp-models
