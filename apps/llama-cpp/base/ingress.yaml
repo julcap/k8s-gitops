@@ -1,0 +1,17 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: llama-cpp
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: llm.julcap.net
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: llama-cpp
+                port:
+                  name: http
