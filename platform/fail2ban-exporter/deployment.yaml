@@ -20,7 +20,7 @@ spec:
       containers:
         - name: exporter
           # Replace latest with a release tag from the GitLab registry once it works.
-          image: registry.gitlab.com/hectorjsmith/fail2ban-prometheus-exporter:latest
+          image: registry.gitlab.com/hctrdev/fail2ban-prometheus-exporter:0.10.3
           args:
             - --collector.f2b.socket=/var/run/fail2ban/fail2ban.sock
           ports:
