@@ -78,6 +78,9 @@ spec:
             - --min-p
             - "0.0"
             - --metrics             # Prometheus endpoint at /metrics
+            # Bearer token auth. /health stays public, so the probes keep working.
+            - --api-key-file
+            - /secrets/api-keys
           env:
             - name: LLAMA_CACHE
               value: /models
@@ -105,14 +108,27 @@ spec:
           readinessProbe:
             httpGet: { path: /health, port: http }
             periodSeconds: 10
+            timeoutSeconds: 5
           livenessProbe:
             httpGet: { path: /health, port: http }
             periodSeconds: 30
+            timeoutSeconds: 5
             failureThreshold: 3
           volumeMounts:
             - name: models
               mountPath: /models
+            - name: api-keys
+              mountPath: /secrets
+              readOnly: true
       volumes:
+        # Created by hand with kubectl for now; move to Vault + ESO later.
+        - name: api-keys
+          secret:
+            secretName: llama-cpp-api-keys
+            defaultMode: 0400
+            items:
+              - key: api-keys
+                path: api-keys
         - name: models
           persistentVolumeClaim:
             claimName: llama-cpp-models
