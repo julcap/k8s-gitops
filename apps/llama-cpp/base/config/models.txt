@@ -1,0 +1,22 @@
+# Models the init container makes sure are on disk before llama-server starts.
+# One per line: <hf repo> <pinned revision (commit sha)> <file in repo>
+# Files land in the Hugging Face cache layout under /models, at
+#   /models/models--<org>--<repo>/snapshots/<revision>/<file>
+# which is the path models.ini points at. Remove a line to stop downloading it
+# (delete the files by hand to free the space).
+#
+# Approx sizes on disk:
+#   qwen4-35b-a3b    31.0 GB (already downloaded)
+#   qwen3.8-27b      16.6 GB
+#   qwen3.6-27b      17.6 GB
+#   gemma4-26b-a4b   17.0 GB
+#   gemma4-e4b        8.2 GB
+#   qwen3.5-4b        4.5 GB
+
+unsloth/Qwen4-35B-A3B-GGUF 3260a77d6f04ad2a5b227b1915b6a1d148140fad UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf
+unsloth/Qwen4-35B-A3B-GGUF 3260a77d6f04ad2a5b227b1915b6a1d148140fad UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf
+unsloth/Qwen3.8-27B-GGUF 4af51b3542f775b0a8e4b310bfb3f17e01c306c9 Qwen3.8-27B-UD-Q4_K_M.gguf
+unsloth/Qwen3.6-27B-GGUF 82d411acf4a06cfb8d9b073a5211bf410bfc29bf Qwen3.6-27B-UD-Q4_K_XL.gguf
+unsloth/gemma-4-26B-A4B-it-GGUF c099eb48e663fd284577b04978a94ffccb261841 gemma-4-26B-A4B-it-UD-Q4_K_M.gguf
+unsloth/gemma-4-E4B-it-GGUF bfc15c382204943c3a8fff0c750b94ae2364d7a3 gemma-4-E4B-it-Q8_0.gguf
+unsloth/Qwen3.5-4B-GGUF e87f176479d0855a907a41277aca2f8ee7a09523 Qwen3.5-4B-Q8_0.gguf

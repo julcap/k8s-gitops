@@ -7,3 +7,9 @@ resources:
   - deployment.yaml
   - service.yaml
   - ingress.yaml
+configMapGenerator:
+  - name: llama-cpp-models
+    files:
+      - config/models.ini
+      - config/models.txt
+      - config/download-models.sh
