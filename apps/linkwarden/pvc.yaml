@@ -1,0 +1,11 @@
+# Archived pages, screenshots and PDFs (STORAGE_FOLDER defaults to /data/data)
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: linkwarden-data
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 10Gi

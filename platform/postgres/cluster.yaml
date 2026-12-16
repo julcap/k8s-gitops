@@ -27,6 +27,14 @@ spec:
       database: romm
       owner: romm
 
+  managed:
+    roles:
+      - name: linkwarden
+        ensure: present
+        login: true
+        passwordSecret:
+          name: linkwarden-db-credentials   # basic-auth Secret, created by hand
+
   plugins:
     - name: barman-cloud.cloudnative-pg.io
       isWALArchiver: true

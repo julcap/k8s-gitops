@@ -1,0 +1,23 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: linkwarden
+  namespace: argocd
+  labels:
+    env: production
+    app: linkwarden
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/julcap/k8s-gitops
+    targetRevision: main
+    path: apps/linkwarden
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: linkwarden
+  syncPolicy:
+    automated:
+      selfHeal: true
+      prune: true
+    syncOptions:
+      - CreateNamespace=true

@@ -1,0 +1,11 @@
+# Role comes from spec.managed.roles in cluster.yaml
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: linkwarden
+  namespace: databases
+spec:
+  name: linkwarden
+  owner: linkwarden
+  cluster:
+    name: postgres
