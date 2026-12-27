@@ -4,7 +4,7 @@ metadata:
   name: romm-nfs-01
 spec:
   capacity:
-    storage: 500Gi
+    storage: 1000Gi
   accessModes: ["ReadWriteMany"]
   persistentVolumeReclaimPolicy: Retain
   storageClassName: ""
@@ -23,4 +23,4 @@ spec:
   volumeName: romm-nfs-01
   resources:
     requests:
-      storage: 500Gi
+      storage: 1000Gi
