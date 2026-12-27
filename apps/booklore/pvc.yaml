@@ -7,7 +7,7 @@ spec:
   accessModes: ["ReadWriteMany"]
   storageClassName: ""
   volumeMode: Filesystem
-  volumeName: booklore-nfs
+  volumeName: booklore-nfs-01
   resources:
     requests:
       storage: 100Gi
